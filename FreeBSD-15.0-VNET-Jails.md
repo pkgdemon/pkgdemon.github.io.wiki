@@ -37,3 +37,7 @@ quassel {
     devfs_ruleset = 11;
 }
 ```
+
+HexBSD proof of concept:
+
+<img width="1668" height="1110" alt="Screenshot 2026-01-13 at 5 58 11 PM" src="https://github.com/user-attachments/assets/43c653e6-05bb-4b86-8d97-5536bd837670" />
