@@ -1,0 +1,39 @@
+/etc/rc.conf
+
+```
+ifconfig_re0="up -tso -vlanhwtso"
+cloned_interfaces="bridge0"
+create_args_bridge0="inet6 auto_linklocal -ifdisabled addm re0"
+ifconfig_bridge0="up SYNCDHCP"
+ifconfig_bridge0_ipv6="inet6 accept_rtadv"
+jail_enable="YES"
+jail_parallel_start="YES"
+```
+
+/etc/jail.conf.d/quassel.conf
+
+```
+quassel {
+    path = "/jails/containers/quassel";
+    host.hostname = "quassel";
+
+    # vNET
+    vnet;
+    vnet.interface = "${epair}b";
+
+    $id = "1";
+    $epair = "epair${id}";
+
+    # Create epair and add to existing bridge
+    exec.prestart  = "/sbin/ifconfig ${epair} create up";
+    exec.prestart += "/sbin/ifconfig bridge0 addm ${epair}a up";
+    exec.start     = "/sbin/dhclient ${epair}b";
+    exec.start    += "/bin/sh /etc/rc";
+    exec.stop      = "/bin/sh /etc/rc.shutdown jail";
+    exec.poststop  = "/sbin/ifconfig ${epair}a destroy";
+
+    exec.clean;
+    mount.devfs;
+    devfs_ruleset = 11;
+}
+```
