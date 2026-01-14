@@ -38,6 +38,15 @@ quassel {
 }
 ```
 
+/etc/devfs.rules
+
+```
+[devfsrules_jail_bpf=11]
+add include $devfsrules_jail
+add path 'bpf*' unhide
+```
+
+
 HexBSD proof of concept:
 
 <img width="1000" height="600" alt="Screenshot 2026-01-13 at 5 58 11 PM" src="https://github.com/user-attachments/assets/43c653e6-05bb-4b86-8d97-5536bd837670" />
