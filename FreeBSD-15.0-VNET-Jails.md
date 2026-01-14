@@ -40,4 +40,4 @@ quassel {
 
 HexBSD proof of concept:
 
-<img width="1280" height="720" alt="Screenshot 2026-01-13 at 5 58 11 PM" src="https://github.com/user-attachments/assets/43c653e6-05bb-4b86-8d97-5536bd837670" />
+<img width="1000" height="720" alt="Screenshot 2026-01-13 at 5 58 11 PM" src="https://github.com/user-attachments/assets/43c653e6-05bb-4b86-8d97-5536bd837670" />
