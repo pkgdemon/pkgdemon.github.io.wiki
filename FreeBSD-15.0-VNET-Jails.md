@@ -10,6 +10,14 @@ jail_enable="YES"
 jail_parallel_start="YES"
 ```
 
+/etc/devfs.rules
+
+```
+[devfsrules_jail_bpf=11]
+add include $devfsrules_jail
+add path 'bpf*' unhide
+```
+
 /etc/jail.conf.d/quassel.conf
 
 ```
@@ -36,14 +44,6 @@ quassel {
     mount.devfs;
     devfs_ruleset = 11;
 }
-```
-
-/etc/devfs.rules
-
-```
-[devfsrules_jail_bpf=11]
-add include $devfsrules_jail
-add path 'bpf*' unhide
 ```
 
 
