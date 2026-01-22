@@ -10,7 +10,7 @@ jail_enable="YES"
 jail_parallel_start="YES"
 ```
 
-I also originally had `ifconfig_re0="up -tso -vlanhwtso"` but this ended up causing major performance issues with Realtek 2.5G ethernet.
+I also originally had `ifconfig_re0="up -tso -vlanhwtso"` but this ended up causing major performance issues with Realtek 2.5G ethernet so I removed.
 
 /etc/devfs.rules
 
