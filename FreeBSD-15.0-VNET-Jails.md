@@ -1,7 +1,7 @@
 /etc/rc.conf
 
 ```
-ifconfig_re0="up -tso -vlanhwtso"
+ifconfig_re0="up"
 cloned_interfaces="bridge0"
 create_args_bridge0="inet6 auto_linklocal -ifdisabled addm re0"
 ifconfig_bridge0="up SYNCDHCP"
@@ -9,6 +9,8 @@ ifconfig_bridge0_ipv6="inet6 accept_rtadv"
 jail_enable="YES"
 jail_parallel_start="YES"
 ```
+
+I also originally had `ifconfig_re0="up -tso -vlanhwtso"` but this ended up causing major performance issues with Realtek 2.5G ethernet.
 
 /etc/devfs.rules
 
