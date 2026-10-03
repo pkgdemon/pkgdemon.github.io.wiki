@@ -4,7 +4,7 @@
 brew install incoai/tap/splash
 ```
 
-### Serving the model to the entire network
+### Installing the model and serving the model to the entire network
 
 ```
 splash serve --model incoai/Qwen3.8-27B-Splash --max-cache-disk 20GB --host 0.0.0.0 --port 8000 --allowed-host mac-studio.home.local
