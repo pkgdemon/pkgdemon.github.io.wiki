@@ -1,0 +1,48 @@
+### Installation of the model
+
+```
+brew install incoai/tap/splash
+```
+
+### Serving the model to the entire network
+
+```
+splash serve --model incoai/Qwen3.8-27B-Splash --max-cache-disk 20GB --host 0.0.0.0 --port 8000 --allowed-host mac-studio.home.local
+```
+
+* The `--max-cache-disk 20GB` setting was necessary since 48GB is the actual recommended for the model, 36GB will work but this resolves any warnings that memory might not be available when needed.
+
+<img width="1920" height="1080" alt="Screenshot 2026-10-02 at 11 09 45 PM" src="https://github.com/user-attachments/assets/7e04ca51-81d8-4718-a190-f0db740c26f8" />
+
+### Configuring OpenCode to connect
+
+edit `~/.config/opencode/opencode.jsonc`
+
+```
+{
+  "$schema": "https://opencode.ai/config.json",
+  "model": "splash/incoai/Qwen3.8-27B-Splash",
+  "provider": {
+    "splash": {
+      "npm": "@ai-sdk/openai-compatible",
+      "name": "Splash (mac-studio)",
+      "options": {
+        "baseURL": "http://mac-studio.home.local:8000/v1"
+      },
+      "models": {
+        "incoai/Qwen3.8-27B-Splash": {
+          "name": "Qwen3.8-27B (Splash, mac-studio)",
+          "reasoning": true,
+          "interleaved": {
+            "field": "reasoning_content"
+          },
+          "limit": {
+            "context": 256000,
+            "output": 32768
+          }
+        }
+      }
+    }
+  }
+```
+
