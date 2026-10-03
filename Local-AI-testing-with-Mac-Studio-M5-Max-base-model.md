@@ -46,3 +46,5 @@ edit `~/.config/opencode/opencode.jsonc`
   }
 ```
 
+<img width="1919" height="1199" alt="Screenshot-2026-10-02-231139" src="https://github.com/user-attachments/assets/24d43981-d785-44a6-a123-6528fc58f5e2" />
+
