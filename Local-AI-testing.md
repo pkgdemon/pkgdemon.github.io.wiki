@@ -1,4 +1,4 @@
-### Installation of the model using Mac Studio M5 Max base model
+### Installation of the server used for the model using Mac Studio M5 Max base model
 
 ```
 brew install incoai/tap/splash
