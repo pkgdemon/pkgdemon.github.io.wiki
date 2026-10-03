@@ -12,7 +12,7 @@ splash serve --model incoai/Qwen3.8-27B-Splash --max-cache-disk 20GB --host 0.0.
 
 * The `--max-cache-disk 20GB` setting was necessary since 48GB is the actual recommended for the model, 36GB will work but this resolves any warnings that memory might not be available when needed.
 
-<img width="1920" height="1080" alt="Screenshot 2026-10-02 at 11 09 45 PM" src="https://github.com/user-attachments/assets/7e04ca51-81d8-4718-a190-f0db740c26f8" />
+<img width="100%" alt="Screenshot 2026-10-02 at 11 09 45 PM" src="https://github.com/user-attachments/assets/7e04ca51-81d8-4718-a190-f0db740c26f8" />
 
 ### Configuring OpenCode to connect
 
@@ -46,5 +46,5 @@ edit `~/.config/opencode/opencode.jsonc`
   }
 ```
 
-<img width="1919" height="1199" alt="Screenshot-2026-10-02-231139" src="https://github.com/user-attachments/assets/24d43981-d785-44a6-a123-6528fc58f5e2" />
+<img width="100%" alt="Screenshot-2026-10-02-231139" src="https://github.com/user-attachments/assets/24d43981-d785-44a6-a123-6528fc58f5e2" />
 
