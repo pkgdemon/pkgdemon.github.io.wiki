@@ -1,5 +1,15 @@
 # Details
 
+> ## 52% smaller: 1.84 GB → 899 MB
+> Same Gershwin desktop, same boot and login test, built from NextBSD packages instead of FreeBSD ports. That's with the full compiler toolchain still on the ISO.
+>
+> **Why NextBSD's packaging is smaller:**
+> - **Built for the job.** Each library is built once, from pinned source, with only the features the desktop uses. FreeBSD ports enable every option and pull in whatever those options depend on.
+> - **No duplicate stacks.** One X, one Mesa and one set of graphics libraries, shared by everything. Ports bring their own copies, and their dependency chains: shared LLVM, Python, Perl, GTK-era libraries.
+> - **No unneeded daemons.** No D-Bus or Avahi. NextBSD uses launchd, Distributed Objects and mDNSResponder, which are already in the base system.
+> - **Optional means optional.** X, Mesa, GNUstep support and the toolchain are separate packages, and each pulls in only what it needs.
+
+
 The Gershwin-on-NextBSD live ISO used to install Gershwin's build and runtime dependencies from **FreeBSD ports**. That was 55 packages in gershwin-developer's `Library/OSSupport/nextbsd.txt`, plus FreeBSD's XLibre, Mesa and tools from gershwin-desktop's `targets/nextbsd/pkglist.txt`, together with every dependency those pulled in. It now installs **only NextBSD packages**: the base system plus NextBSD's optional base packages. No FreeBSD repository is configured or used during the build, and nothing from FreeBSD ports ends up on the ISO.
 
 ## Size: before and after (amd64)
