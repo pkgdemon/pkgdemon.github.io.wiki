@@ -4,18 +4,20 @@ The Gershwin-on-NextBSD live ISO used to install Gershwin's build and runtime de
 
 ## Size: before and after (amd64)
 
+Sizes are in GitHub's units (1 GB = 1024³ bytes), so they match the release pages; exact byte counts are given too.
+
 | ISO | Size | Packaging |
 |---|--:|---|
-| gershwin-on-nextbsd **rc** (2026-10-20) | **1.96 GB** (1,955,536,896 bytes) | FreeBSD ports |
-| gershwin-on-nextbsd **dev** (2026-10-18) | **1.98 GB** (1,977,223,168 bytes) | FreeBSD ports |
-| gershwin-on-freebsd **dev** (2026-10-25), for reference | 1.92 GB (1,917,620,224 bytes) | FreeBSD |
-| **gershwin-on-nextbsd, NextBSD packages only** (2026-10-26, [run 40271482525](https://github.com/pkgdemon/gershwin-desktop/actions/runs/40271482525)) | **0.94 GB** (942,620,672 bytes) | NextBSD packages |
+| gershwin-on-nextbsd **rc** (2026-10-20) | **1.82 GB** (1,955,536,896 bytes) | FreeBSD ports |
+| gershwin-on-nextbsd **dev** (2026-10-18) | **1.84 GB** (1,977,223,168 bytes) | FreeBSD ports |
+| gershwin-on-freebsd **dev** (2026-10-25), for reference | 1.79 GB (1,917,620,224 bytes) | FreeBSD |
+| **gershwin-on-nextbsd, NextBSD packages only** (2026-10-26, [run 40271482525](https://github.com/pkgdemon/gershwin-desktop/actions/runs/40271482525)) | **899 MB** (942,620,672 bytes) | NextBSD packages |
 
 **About 52% smaller** than the current NextBSD ISO. That's with the full on-machine toolchain (clang, gmake, git, CMake and autotools) still installed, which was deliberate for this first run.
 
 The build passed, and so did the boot, login and screenshot test.
 
-Inside the new ISO, the root filesystem is 2.65 GB uncompressed and 830 MB compressed (`rootfs.uzip`).
+Inside the new ISO, the root filesystem is 2.6 GB uncompressed and 830 MB compressed (`rootfs.uzip`).
 
 ### Where the space goes now
 
