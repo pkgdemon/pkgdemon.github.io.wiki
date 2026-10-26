@@ -1,5 +1,8 @@
 # Details
 
+**Download the ISO:** [gershwin-on-nextbsd-dev (NextBSD packages only, 899 MB)](https://github.com/pkgdemon/gershwin-desktop/releases/tag/nextbsd-dev)
+
+
 > ## 52% smaller: 1.84 GB → 899 MB
 > Same Gershwin desktop, same boot and login test, built from NextBSD packages instead of FreeBSD ports. That's with the full compiler toolchain still on the ISO.
 >
