@@ -1,8 +1,8 @@
 # Building GNUstep core libraries on NextBSD
 
-This guide clones the Gershwin core library sources and builds and installs them by hand on NextBSD, using only NextBSD packages. Nothing comes from FreeBSD ports.
+This guide clones the core library sources and builds and installs them by hand on NextBSD, using only NextBSD packages. Nothing comes from FreeBSD ports.
 
-It is `make corelibs` from [gershwin-developer](https://github.com/pkgdemon/gershwin-developer/tree/dev) written out one step at a time, based on the `dev` branch at commit `5928250`, plus libs-corebase, which `make corelibs` doesn't build. The libraries end up in `/System/Library`:
+It builds stock upstream sources: the latest commit on each library's default branch, with no pinned commits and none of Gershwin's patches. The build steps and NextBSD flags come from `make corelibs` in [gershwin-developer](https://github.com/pkgdemon/gershwin-developer/tree/dev), plus libs-corebase, which `make corelibs` doesn't build. The libraries end up in `/System/Library`:
 
 | Order | Library | What it is |
 |--:|---|---|
@@ -45,48 +45,28 @@ The base system already has the rest: OpenSSL, zlib, ICU, libxml2, libxslt, libf
 
 ## 2. Clone the sources
 
-`gershwin-developer` holds the patches and the helper that applies them. The libraries are cloned next to it, in `Library/Sources`, which is where that helper looks.
-
 ```sh
-git clone -b dev https://github.com/pkgdemon/gershwin-developer.git /Developer
-mkdir -p /Developer/Library/Sources
-cd /Developer/Library/Sources
+mkdir -p /Developer/Sources
+cd /Developer/Sources
 
 git clone https://github.com/apple/swift-corelibs-libdispatch.git
-git -C swift-corelibs-libdispatch checkout 95f592ab637c4d7916fa05d4d80cbc1ec7d0b2b8
-
 git clone https://github.com/gnustep/tools-make.git
-git -C tools-make checkout 4e31a0310df5f0aa96ccd816d3b626e67c36f535
-
 git clone https://github.com/gnustep/libobjc2.git
-git -C libobjc2 checkout c9f4002ade04d755f2a0e6c83daf2738dca03759
-
 git clone https://github.com/gnustep/libs-base.git
-git -C libs-base checkout 5bda52220a6d67382c9851cdfd91d459bfd2b489
-
 git clone https://github.com/gnustep/libs-corebase.git
-git -C libs-corebase checkout 8117c092db139904ae08dc5d4b4b3c5553f2aa5a
-
 git clone https://github.com/gnustep/libs-gui.git
-git -C libs-gui checkout 8f804fd520c60800961e0bee072066f4bbadca94
-
 git clone https://github.com/gnustep/libs-back.git
-git -C libs-back checkout bbcc3de7cab63b6e65944edf02f2bbef9d8a7bbd
-
 git clone https://github.com/gnustep/libs-av.git
-git -C libs-av checkout 26566e25043ffc354364a9a5ff2c69252f81d404
 ```
 
-The patches in `Library/Patches` were written against these commits. If the build moves on, the current pins are in `Library/Repositories.csv`.
+These follow each project's default branch, so what you build changes as upstream does.
 
 ## 3. Set up the build environment
 
 ```sh
-cd /Developer
 umask 022
 
-SOURCES=/Developer/Library/Sources
-PATCH="sh /Developer/Library/Scripts/patch.sh"
+SOURCES=/Developer/Sources
 CPUS=$(sysctl -n hw.ncpu)
 
 export CC=clang CXX=clang++ OBJC=clang
@@ -113,13 +93,10 @@ Use `gmake` throughout. On NextBSD, `make` is BSD make.
 
 ### libdispatch
 
-NextBSD's own libdispatch in `/usr/lib/system` is built with Mach and is for the system daemons. Gershwin needs the non-Mach build in `/System/Library/Libraries`, which its binaries find first. `<mach/mach.h>` exists system-wide on NextBSD, so the source has to be told not to use it.
+NextBSD's own libdispatch in `/usr/lib/system` is built with Mach and is for the system daemons. Gershwin needs the non-Mach build in `/System/Library/Libraries`, which its binaries find first. `<mach/mach.h>` exists system-wide on NextBSD, so the source has to be told not to use it. The `sed` below does that, and it is the only change made to any upstream source in this guide.
 
 ```sh
-$PATCH swift-corelibs-libdispatch
 cd $SOURCES/swift-corelibs-libdispatch
-
-sed -i.orig -E 's/cmake_minimum_required\(VERSION 3\.[0-9]+(\.\.\.3\.[0-9]+)?\)/cmake_minimum_required(VERSION 3.20...3.99)/g' CMakeLists.txt
 
 grep -rl "__has_include(<mach/mach.h>)" . | grep -vE "/\.git/|/Build/" | \
     xargs -r sed -i.nbsdbak "s#__has_include(<mach/mach.h>)#0#g"
@@ -187,7 +164,6 @@ gmake -j"$CPUS" && gmake install
 `-L/usr/lib/system` is what lets configure find NextBSD's `libdns_sd`. Without it, libs-base builds with no Bonjour support and `NSNetServiceBrowser` crashes. `/System/Library/Libraries` stays first so libdispatch and libobjc2 still come from the Gershwin builds.
 
 ```sh
-$PATCH libs-base
 cd $SOURCES/libs-base
 ./configure \
     $BUILD_FLAG \
@@ -200,7 +176,7 @@ gmake -j"$CPUS" && gmake install && gmake clean
 
 ### libs-corebase
 
-There are no patches for this one. Its configure finds NextBSD's ICU through `icu-i18n` and libdispatch through the flags below.
+Its configure finds NextBSD's ICU through `icu-i18n` and libdispatch through the flags below.
 
 ```sh
 cd $SOURCES/libs-corebase
@@ -216,7 +192,6 @@ gmake -j"$CPUS" && gmake install && gmake clean
 NextBSD's ICU is Apple's `libicucore`. Passing the `icu-i18n` flags to configure lets it find the headers. Otherwise it falls back to libraries NextBSD doesn't have.
 
 ```sh
-$PATCH libs-gui
 cd $SOURCES/libs-gui
 ./configure $BUILD_FLAG CPPFLAGS="$(pkg-config --cflags icu-i18n)"
 gmake -j"$CPUS" && gmake install && gmake clean
@@ -225,7 +200,6 @@ gmake -j"$CPUS" && gmake install && gmake clean
 ### libs-back
 
 ```sh
-$PATCH libs-back
 cd $SOURCES/libs-back
 export fonts=no
 ./configure $BUILD_FLAG
@@ -235,7 +209,6 @@ gmake -j"$CPUS" && gmake install && gmake clean
 ### libs-av
 
 ```sh
-$PATCH libs-av
 cd $SOURCES/libs-av
 gmake -j"$CPUS" && gmake install && gmake clean
 ```
@@ -257,7 +230,7 @@ gnustep-config --variable=GNUSTEP_SYSTEM_LIBRARIES
 
 ## Rebuilding one library
 
-Set up the environment from step 3, source `GNUstep.sh`, then repeat that library's section. The patch helper can be run again safely, because it skips patches that are already applied. libs-base, libs-corebase, libs-gui and libs-back must be rebuilt in that order if an earlier one changes its ABI.
+Set up the environment from step 3, source `GNUstep.sh`, then repeat that library's section. To move to upstream's latest first, run `git -C $SOURCES/<library> pull`. libdispatch's `sed` leaves the tree modified, so run `git -C $SOURCES/swift-corelibs-libdispatch checkout .` before pulling it, then apply the `sed` again. libs-base, libs-corebase, libs-gui and libs-back must be rebuilt in that order if an earlier one changes its ABI.
 
 ## What this leaves out
 
@@ -267,6 +240,8 @@ Set up the environment from step 3, source `GNUstep.sh`, then repeat that librar
 - **gershwin-assets**: fonts and pictures.
 - **plistupdate**: a build hook from gershwin-components that stamps build details into each app's `Info-gnustep.plist`.
 
-They aren't needed to build the libraries. For the full desktop, run `make install` from `/Developer` instead of following this guide.
+They aren't needed to build the libraries.
 
-`libs-steptalk` is in `Repositories.csv` but isn't part of `make corelibs`, so it's left out here. `Library/Patches/tools-make` exists too, but the build script doesn't apply it, so neither does this guide.
+This guide also doesn't include Gershwin's patches, which change how some of these libraries behave. For the full desktop with those patches and known-good commits, use `make install` from gershwin-developer instead of this guide.
+
+`libs-steptalk` is in gershwin-developer's `Repositories.csv` but isn't part of `make corelibs`, so it's left out here.
