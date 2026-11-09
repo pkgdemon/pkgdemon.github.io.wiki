@@ -1,4 +1,4 @@
-# Building the Gershwin core libraries on NextBSD
+# Building GNUstep core libraries on NextBSD
 
 This guide clones the Gershwin core library sources and builds and installs them by hand on NextBSD, using only NextBSD packages. Nothing comes from FreeBSD ports.
 
