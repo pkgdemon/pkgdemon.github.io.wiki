@@ -2,7 +2,7 @@
 
 This guide clones the Gershwin core library sources and builds and installs them by hand on NextBSD, using only NextBSD packages. Nothing comes from FreeBSD ports.
 
-It is `make corelibs` from [gershwin-developer](https://github.com/pkgdemon/gershwin-developer/tree/dev) written out one step at a time, based on the `dev` branch at commit `5928250`. The libraries end up in `/System/Library`:
+It is `make corelibs` from [gershwin-developer](https://github.com/pkgdemon/gershwin-developer/tree/dev) written out one step at a time, based on the `dev` branch at commit `5928250`, plus libs-corebase, which `make corelibs` doesn't build. The libraries end up in `/System/Library`:
 
 | Order | Library | What it is |
 |--:|---|---|
@@ -10,9 +10,10 @@ It is `make corelibs` from [gershwin-developer](https://github.com/pkgdemon/gers
 | 2 | tools-make | gnustep-make, with the `gershwin` filesystem layout |
 | 3 | libobjc2 | Objective-C runtime |
 | 4 | libs-base | Foundation |
-| 5 | libs-gui | AppKit |
-| 6 | libs-back | X11 drawing backend, using cairo |
-| 7 | libs-av | Audio and video, using FFmpeg |
+| 5 | libs-corebase | Core Foundation |
+| 6 | libs-gui | AppKit |
+| 7 | libs-back | X11 drawing backend, using cairo |
+| 8 | libs-av | Audio and video, using FFmpeg |
 
 The order matters. Each library needs the ones before it. tools-make comes before libobjc2 because libobjc2's build asks gnustep-make where to install.
 
@@ -62,6 +63,9 @@ git -C libobjc2 checkout c9f4002ade04d755f2a0e6c83daf2738dca03759
 
 git clone https://github.com/gnustep/libs-base.git
 git -C libs-base checkout 5bda52220a6d67382c9851cdfd91d459bfd2b489
+
+git clone https://github.com/gnustep/libs-corebase.git
+git -C libs-corebase checkout 8117c092db139904ae08dc5d4b4b3c5553f2aa5a
 
 git clone https://github.com/gnustep/libs-gui.git
 git -C libs-gui checkout 8f804fd520c60800961e0bee072066f4bbadca94
@@ -194,6 +198,19 @@ cd $SOURCES/libs-base
 gmake -j"$CPUS" && gmake install && gmake clean
 ```
 
+### libs-corebase
+
+There are no patches for this one. Its configure finds NextBSD's ICU through `icu-i18n` and libdispatch through the flags below.
+
+```sh
+cd $SOURCES/libs-corebase
+./configure \
+    $BUILD_FLAG \
+    CPPFLAGS="-I/System/Library/Headers" \
+    LDFLAGS="-L/System/Library/Libraries"
+gmake -j"$CPUS" && gmake install && gmake clean
+```
+
 ### libs-gui
 
 NextBSD's ICU is Apple's `libicucore`. Passing the `icu-i18n` flags to configure lets it find the headers. Otherwise it falls back to libraries NextBSD doesn't have.
@@ -230,6 +247,7 @@ ls -l /System/Library/Libraries/libdispatch.so \
       /System/Library/Libraries/libBlocksRuntime.so \
       /System/Library/Libraries/libobjc.so \
       /System/Library/Libraries/libgnustep-base.so \
+      /System/Library/Libraries/libgnustep-corebase.so \
       /System/Library/Libraries/libgnustep-gui.so
 ldd /System/Library/Libraries/libgnustep-base.so | grep -E 'dispatch|objc|dns_sd'
 gnustep-config --variable=GNUSTEP_SYSTEM_LIBRARIES
@@ -239,7 +257,7 @@ gnustep-config --variable=GNUSTEP_SYSTEM_LIBRARIES
 
 ## Rebuilding one library
 
-Set up the environment from step 3, source `GNUstep.sh`, then repeat that library's section. The patch helper can be run again safely, because it skips patches that are already applied. libs-base, libs-gui and libs-back must be rebuilt in that order if an earlier one changes its ABI.
+Set up the environment from step 3, source `GNUstep.sh`, then repeat that library's section. The patch helper can be run again safely, because it skips patches that are already applied. libs-base, libs-corebase, libs-gui and libs-back must be rebuilt in that order if an earlier one changes its ABI.
 
 ## What this leaves out
 
@@ -251,4 +269,4 @@ Set up the environment from step 3, source `GNUstep.sh`, then repeat that librar
 
 They aren't needed to build the libraries. For the full desktop, run `make install` from `/Developer` instead of following this guide.
 
-`libs-corebase` and `libs-steptalk` are in `Repositories.csv` but aren't part of `make corelibs`. `Library/Patches/tools-make` exists too, but the build script doesn't apply it, so neither does this guide.
+`libs-steptalk` is in `Repositories.csv` but isn't part of `make corelibs`, so it's left out here. `Library/Patches/tools-make` exists too, but the build script doesn't apply it, so neither does this guide.
