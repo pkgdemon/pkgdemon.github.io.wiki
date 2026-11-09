@@ -210,21 +210,7 @@ gnustep-config --variable=GNUSTEP_SYSTEM_LIBRARIES
 
 ## Known problem: main queue wakeups
 
-From reading the code, not from running it: with unmodified libs-base, blocks sent to the main queue with `dispatch_async` won't wake the run loop on NextBSD. This affects both NextBSD's libdispatch and a stock build.
-
-- libdispatch uses a pipe to wake the main queue on NextBSD and FreeBSD, and `_dispatch_get_main_queue_handle_4CF()` returns both ends packed together: `(readfd << 32) | writefd`.
-- libs-base casts that value to `int` and polls it. That keeps the low 32 bits, which is the write end, so it never sees the wakeup.
-- libdispatch doesn't read the wakeup byte from the pipe either, and libs-base only clears it on Linux.
-
-Gershwin works around this with a libs-base patch. Doing it in NextBSD's libdispatch instead means no GNUstep library needs patching:
-
-1. Make `_dispatch_get_main_queue_handle_4CF()` return only the read descriptor.
-2. Leave `_dispatch_get_main_queue_port_4CF()` returning the packed value. NextBSD's CoreFoundation uses that one, and libs-base doesn't.
-3. Have `_dispatch_main_queue_callback_4CF()` read the pipe empty before draining the queue. The pipe is non-blocking, so this is safe whoever else reads it.
-
-That change isn't in NextBSD's libdispatch yet. Until it is, GNUstep will build against it, but anything relying on the main queue won't run.
-
-To test it, build a small program that calls `dispatch_async(dispatch_get_main_queue(), ...)` from a background thread and then runs `[[NSRunLoop currentRunLoop] run]`. The block should run promptly, and the process shouldn't sit at full CPU afterwards.
+From reading the code, blocks sent to the main queue with `dispatch_async` may not wake the run loop on NextBSD with unmodified libs-base. **[Main queue wakeups on NextBSD](Building-GNUstep--Core-Libraries-on-NextBSD---Main-Queue-Wakeups)** explains the theory, has a test program to confirm or rule it out, and describes the proposed fix.
 
 ## Rebuilding one library
 
