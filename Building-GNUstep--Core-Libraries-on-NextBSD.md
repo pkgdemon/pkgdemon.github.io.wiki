@@ -24,8 +24,16 @@ Everything below runs as root, in one `sh` session, because each step depends on
 
 ## 1. Install the NextBSD packages
 
+No X libraries for display server development
+
 ```sh
-pkg install -y NextBSD-toolchain NextBSD-xlibs NextBSD-mesa NextBSD-mesa-x11 NextBSD-gnustep-support NextBSD-printing-support
+pkg install -y NextBSD-toolchain NextBSD-mesa NextBSD-gnustep-support
+```
+
+X libraries
+
+```sh
+pkg install -y NextBSD-xlibre NextBSD-xlibs NextBSD-mesa-x11
 ```
 
 `-r NextBSD` keeps `pkg` to the NextBSD repository, even if another repository has been added.
