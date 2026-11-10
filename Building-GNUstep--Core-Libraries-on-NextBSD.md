@@ -159,7 +159,7 @@ gmake -j"$CPUS" && gmake install && gmake clean
 
 ### libs-corebase
 
-Its configure finds NextBSD's ICU through `icu-i18n` and libdispatch through the flags below.
+Its configure finds NextBSD's ICU through `icu-i18n` and libdispatch through the flags below. The ICU headers are in `/usr/include/icucore`, and configure doesn't pass that path on to the compile, so `gmake` needs the `icu-i18n` flags too.
 
 ```sh
 cd $SOURCES/libs-corebase
@@ -167,7 +167,7 @@ cd $SOURCES/libs-corebase
     $BUILD_FLAG \
     CPPFLAGS="-I/System/Library/Headers" \
     LDFLAGS="-L/System/Library/Libraries -L$LINKDIR"
-gmake -j"$CPUS" && gmake install && gmake clean
+gmake -j"$CPUS" CPPFLAGS="-I/System/Library/Headers $(pkg-config --cflags icu-i18n)" && gmake install && gmake clean
 ```
 
 ### libs-gui
