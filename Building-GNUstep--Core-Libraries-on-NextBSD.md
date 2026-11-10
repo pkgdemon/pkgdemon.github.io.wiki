@@ -234,6 +234,98 @@ gnustep-config --variable=GNUSTEP_SYSTEM_LIBRARIES
 
 `libobjc` should resolve to `/System/Library/Libraries`, and `libsystem_dispatch`, `libsystem_blocks` and `libdns_sd` to `/usr/lib/system`. `readelf` should name `libsystem_dispatch.so`. If it says `libdispatch.so`, the binary would load the wrong library by that name, so stop and fix that first. `gnustep-config` should print `/System/Library/Libraries`. It's on `PATH` once `GNUstep.sh` is sourced.
 
+## 6. Build apps as a normal user
+
+Building and running apps doesn't need root. Only installing into `/System/Library` does. Set these in each new shell, or add them to `~/.zshrc`:
+
+```sh
+. /System/Library/Makefiles/GNUstep.sh
+export CPATH=/usr/X11/include
+export LIBRARY_PATH=/usr/X11/lib:/Developer/Link
+```
+
+`LIBRARY_PATH` lets the linker find the `-lBlocksRuntime` and `-ldispatch` symlinks in `/Developer/Link`. `CPATH` is for apps that include X11 headers directly.
+
+### FileViewer
+
+[FileViewer](https://github.com/nu-gap/Finder) uses `libmount`, which only exists on Linux, so it needs a small patch on NextBSD. The patch finds network mounts with `getmntinfo` instead and only links `-lmount` on Linux. It was made against commit `fdea6a7`.
+
+Clone it, then create the patch file:
+
+```sh
+git clone https://github.com/nu-gap/Finder.git ~/Finder
+
+cat > /tmp/finder-bsd.patch <<'EOF'
+diff --git a/FVModel.m b/FVModel.m
+index 1d111a3..a1158dd 100644
+--- a/FVModel.m
++++ b/FVModel.m
+@@ -20,7 +20,13 @@
+ #define _GNU_SOURCE 1
+ #import "FVModel.h"
+ #include <sys/stat.h>
++#ifdef __linux__
+ #include <libmount/libmount.h>
++#else
++#include <sys/param.h>
++#include <sys/ucred.h>
++#include <sys/mount.h>
++#endif
+ #include <dirent.h>
+ #include <errno.h>
+ #include <fcntl.h>
+@@ -54,6 +60,7 @@ + (NSArray *)networkPaths
+ + (NSArray *)networkPathsFromMountTable:(NSString *)filename
+ {
+   NSMutableSet *paths = [NSMutableSet set];
++#ifdef __linux__
+   struct libmnt_table *table = mnt_new_table ();
+   struct libmnt_iter *iterator = mnt_new_iter (MNT_ITER_BACKWARD);
+   if (table && iterator
+@@ -86,6 +93,16 @@ + (NSArray *)networkPathsFromMountTable:(NSString *)filename
+     }
+   mnt_free_iter (iterator);
+   mnt_free_table (table);
++#else
++  /* BSD has no mount table file to parse, so filename is ignored here. */
++  struct statfs *mounts;
++  int count = getmntinfo (&mounts, MNT_NOWAIT);
++  for (int i = 0; i < count; i++)
++    if (!(mounts[i].f_flags & MNT_LOCAL))
++      [paths addObject:[[NSFileManager defaultManager]
++                           stringWithFileSystemRepresentation:mounts[i].f_mntonname
++                                                       length:strlen (mounts[i].f_mntonname)]];
++#endif
+   return [[paths allObjects] sortedArrayUsingSelector:@selector (compare:)];
+ }
+ 
+diff --git a/GNUmakefile b/GNUmakefile
+index b1927f9..a79e852 100644
+--- a/GNUmakefile
++++ b/GNUmakefile
+@@ -8,5 +8,8 @@ FileViewer_HEADER_FILES = FVDesktop.h FVDesktopLayout.h FVApplication.h FVWindow
+ FileViewer_RESOURCE_FILES = Resources/FileViewer.png Resources/HardDisk.tiff
+ FileViewer_APPLICATION_ICON = FileViewer.png
+ FileViewer_OBJCFLAGS = -Wall -Wextra -Wno-unused-parameter
+-ADDITIONAL_GUI_LIBS += -lmount -lX11 -lXext
++ADDITIONAL_GUI_LIBS += -lX11 -lXext
++ifneq (,$(findstring linux,$(GNUSTEP_TARGET_OS)))
++ADDITIONAL_GUI_LIBS += -lmount
++endif
+ include $(GNUSTEP_MAKEFILES)/application.make
+EOF
+```
+
+Apply it and build:
+
+```sh
+cd ~/Finder
+git apply /tmp/finder-bsd.patch
+gmake
+```
+
+**Known limitation:** `FVOperations.m` copies and recursively deletes folders through `/proc/self/fd/...`, and NextBSD has no `/proc`. Expect those two operations to fail.
+
 ## Known problem: main queue wakeups
 
 From reading the code, blocks sent to the main queue with `dispatch_async` may not wake the run loop on NextBSD with unmodified libs-base. **[Main queue wakeups on NextBSD](Building-GNUstep--Core-Libraries-on-NextBSD---Main-Queue-Wakeups)** explains the theory, has a test program to confirm or rule it out, and describes the proposed fix.
