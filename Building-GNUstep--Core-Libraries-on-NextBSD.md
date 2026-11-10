@@ -202,6 +202,24 @@ gmake -j"$CPUS" && gmake install && gmake clean
 defaults write NSGlobalDomain GSBackHandlesWindowDecorations NO
 ```
 
+### Fonts
+
+GNUstep gets its fonts from fontconfig, which needs at least one scalable font before apps can display properly. `NextBSD-xlibre` only ships bitmap fonts, and fontconfig is set to ignore those. With no usable font, `fc-list` prints nothing and apps start with tiny, blank windows.
+
+Install DejaVu, the first font GNUstep looks for. As root:
+
+```sh
+mkdir -p /System/Library/Fonts
+fetch -o /tmp/dejavu.tar.bz2 https://github.com/dejavu-fonts/dejavu-fonts/releases/download/version_2_37/dejavu-fonts-ttf-2.37.tar.bz2
+tar -xjf /tmp/dejavu.tar.bz2 -C /tmp
+cp /tmp/dejavu-fonts-ttf-2.37/ttf/*.ttf /System/Library/Fonts/
+rm -rf /tmp/dejavu.tar.bz2 /tmp/dejavu-fonts-ttf-2.37
+fc-cache -f /System/Library/Fonts
+fc-match monospace
+```
+
+`fc-match` should print DejaVu Sans Mono. Restart any GNUstep apps that were already running.
+
 ## 5. Check the install
 
 ```sh
