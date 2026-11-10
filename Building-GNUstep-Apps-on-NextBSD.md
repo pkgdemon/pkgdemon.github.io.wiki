@@ -1,7 +1,5 @@
 # Building GNUstep apps on NextBSD
 
-Part two of [Building GNUstep core libraries on NextBSD](Building-GNUstep--Core-Libraries-on-NextBSD). Finish that guide first, including its Fonts section. Apps won't display properly without a font.
-
 This guide builds apps as a normal user and installs them into `~/Applications`. Root isn't needed.
 
 | App | Repository | Workaround |
@@ -13,6 +11,10 @@ This guide builds apps as a normal user and installs them into `~/Applications`.
 | Dock | [gnustep/apps-dock](https://github.com/gnustep/apps-dock) | Patch |
 
 ## Requirements
+
+### Core libraries
+
+Complete [Building GNUstep core libraries on NextBSD](Building-GNUstep--Core-Libraries-on-NextBSD) first, including its Fonts section. Apps won't display properly without a font.
 
 ### `~/.zprofile`
 
