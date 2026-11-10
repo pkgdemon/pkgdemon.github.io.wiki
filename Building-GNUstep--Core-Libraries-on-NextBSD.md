@@ -362,6 +362,154 @@ sed -i '' '/^WindowManager_INSTALL_DIR/d' WindowManager/GNUmakefile
 gmake install
 ```
 
+### Dock
+
+[apps-dock](https://github.com/gnustep/apps-dock) includes `mntent.h`, which only exists on Linux, so it needs a small patch on NextBSD. The patch adds `DockMntent.h`, which provides the same mount-listing functions using `getmntinfo`. It also reports NextBSD's `linprocfs` as type `proc`, so the dock reads running apps from `/compat/linux/proc`. Linux builds still use the real `mntent.h`. It was made against commit `1fb99ab`.
+
+Clone it, then create the patch file:
+
+```sh
+git clone https://github.com/gnustep/apps-dock.git ~/apps-dock
+
+cat > /tmp/dock-bsd.patch <<'EOF'
+diff --git a/DockMntent.h b/DockMntent.h
+new file mode 100644
+index 0000000..4b6e9a0
+--- /dev/null
++++ b/DockMntent.h
+@@ -0,0 +1,69 @@
++/* setmntent/getmntent for systems without <mntent.h>, built on getmntinfo. */
++#ifndef DOCK_MNTENT_H
++#define DOCK_MNTENT_H
++
++#ifdef __linux__
++#include <mntent.h>
++#else
++#include <stdio.h>
++#include <string.h>
++#include <sys/param.h>
++#include <sys/ucred.h>
++#include <sys/mount.h>
++
++#ifndef _PATH_MOUNTED
++#define _PATH_MOUNTED "/etc/mtab"
++#endif
++
++struct mntent
++{
++  char *mnt_fsname;
++  char *mnt_dir;
++  char *mnt_type;
++  char *mnt_opts;
++};
++
++static struct statfs *dock_mounts;
++static int dock_mount_count;
++static int dock_mount_index;
++
++static inline FILE *
++setmntent(const char *filename, const char *type)
++{
++  (void)filename;
++  (void)type;
++  dock_mount_count = getmntinfo(&dock_mounts, MNT_NOWAIT);
++  dock_mount_index = 0;
++  return dock_mount_count > 0 ? (FILE *)dock_mounts : NULL;
++}
++
++static inline struct mntent *
++getmntent(FILE *stream)
++{
++  static struct mntent entry;
++  struct statfs *fs;
++
++  (void)stream;
++  if (dock_mount_index >= dock_mount_count)
++    {
++      return NULL;
++    }
++  fs = &dock_mounts[dock_mount_index++];
++  entry.mnt_fsname = fs->f_mntfromname;
++  entry.mnt_dir = fs->f_mntonname;
++  /* Callers look for type "proc" to find the Linux-style process tree. */
++  entry.mnt_type = strcmp(fs->f_fstypename, "linprocfs") == 0
++    ? "proc" : fs->f_fstypename;
++  entry.mnt_opts = "";
++  return &entry;
++}
++
++static inline int
++endmntent(FILE *stream)
++{
++  (void)stream;
++  return 1;
++}
++#endif
++
++#endif
+diff --git a/RecyclerController.m b/RecyclerController.m
+index d5891bd..5b11d77 100644
+--- a/RecyclerController.m
++++ b/RecyclerController.m
+@@ -11,7 +11,7 @@
+ 
+ #import "RecyclerController.h"
+ #import <dirent.h>
+-#import <mntent.h>
++#import "DockMntent.h"
+ #import <paths.h>
+ #import <string.h>
+ 
+diff --git a/RunningApplicationScanner.m b/RunningApplicationScanner.m
+index c31bd30..9d60ff4 100644
+--- a/RunningApplicationScanner.m
++++ b/RunningApplicationScanner.m
+@@ -13,7 +13,7 @@
+ #import "DockItem.h"
+ #import <ctype.h>
+ #import <limits.h>
+-#import <mntent.h>
++#import "DockMntent.h"
+ #import <paths.h>
+ #import <stdlib.h>
+ #import <string.h>
+diff --git a/X11DockManager.m b/X11DockManager.m
+index c2cbd92..d2d61b5 100644
+--- a/X11DockManager.m
++++ b/X11DockManager.m
+@@ -26,7 +26,7 @@
+ #import <X11/Xutil.h>
+ #import <X11/extensions/shape.h>
+ #import <limits.h>
+-#import <mntent.h>
++#import "DockMntent.h"
+ #import <paths.h>
+ #import <stdlib.h>
+ #import <string.h>
+diff --git a/X11DockManagerPrivate.h b/X11DockManagerPrivate.h
+index 82891d0..7434dfb 100644
+--- a/X11DockManagerPrivate.h
++++ b/X11DockManagerPrivate.h
+@@ -26,7 +26,7 @@
+ #import <X11/Xutil.h>
+ #import <X11/extensions/shape.h>
+ #import <limits.h>
+-#import <mntent.h>
++#import "DockMntent.h"
+ #import <paths.h>
+ #import <stdlib.h>
+ #import <string.h>
+EOF
+```
+
+Apply it and install:
+
+```sh
+cd ~/apps-dock
+git apply /tmp/dock-bsd.patch
+gmake install
+```
+
 ## Known problem: main queue wakeups
 
 From reading the code, blocks sent to the main queue with `dispatch_async` may not wake the run loop on NextBSD with unmodified libs-base. **[Main queue wakeups on NextBSD](Building-GNUstep--Core-Libraries-on-NextBSD---Main-Queue-Wakeups)** explains the theory, has a test program to confirm or rule it out, and describes the proposed fix.
