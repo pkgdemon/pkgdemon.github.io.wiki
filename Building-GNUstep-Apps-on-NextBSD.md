@@ -1,20 +1,19 @@
 # Building GNUstep apps on NextBSD
 
-This guide builds apps as a normal user and installs them into `~/Applications`. Root isn't needed.
+This guide sets up a complete desktop as a normal user: the apps, the NextBSD theme, and a session with no window manager. GNUstep apps draw their own title bars, and WindowManager is an optional extra for plain X11 programs. Root isn't needed.
 
-| App | Repository | NextBSD changes in the fork |
-|---|---|---|
-| Terminal | [nu-gap/apps-terminal](https://github.com/nu-gap/apps-terminal) | None needed |
-| FileViewer | [pkgdemon/Finder](https://github.com/pkgdemon/Finder) | Uses `getmntinfo` instead of Linux's `libmount`, hides system filesystems from Network |
-| InnerSpace | [pkgdemon/apps-innerspace](https://github.com/pkgdemon/apps-innerspace) | Skips the separate root-only install of two modules |
-| WindowManager | [pkgdemon/gnustep-windowmanager](https://github.com/pkgdemon/gnustep-windowmanager) | Installs to `~/Applications`, avoids a libs-base crash |
-| Dock | [pkgdemon/apps-dock](https://github.com/pkgdemon/apps-dock) | Replaces Linux's `mntent.h`, reads running apps from `/compat/linux/proc` |
+| Repository | What it provides |
+|---|---|
+| [pkgdemon/nextbsd-theme](https://github.com/pkgdemon/nextbsd-theme) | The NextBSD dark theme, its icons and fonts |
+| [pkgdemon/apps-terminal](https://github.com/pkgdemon/apps-terminal) | Terminal, with colors the theme can set |
+| [pkgdemon/Finder](https://github.com/pkgdemon/Finder) | FileViewer |
+| [pkgdemon/apps-dock](https://github.com/pkgdemon/apps-dock) | The Dock (`DockWM.app`) |
+| [pkgdemon/apps-innerspace](https://github.com/pkgdemon/apps-innerspace) | InnerSpace, a live desktop background |
+| [pkgdemon/gnustep-windowmanager](https://github.com/pkgdemon/gnustep-windowmanager) | Optional title bars for plain X11 programs |
 
 ## Requirements
 
-### Core libraries
-
-Complete [Building GNUstep core libraries on NextBSD](Building-GNUstep--Core-Libraries-on-NextBSD) first, including its Fonts section. Apps won't display properly without a font.
+Complete [Building GNUstep core libraries on NextBSD](Building-GNUstep--Core-Libraries-on-NextBSD) first.
 
 ### `~/.zprofile`
 
@@ -27,21 +26,10 @@ export GNUSTEP_INSTALLATION_DOMAIN="USER"
 
 Log in again after creating it.
 
-- **`GNUstep.sh`**: sets up the GNUstep paths and tools.
-- **`LIBRARY_PATH`**: lets the linker find X11 and the `-lBlocksRuntime` and `-ldispatch` symlinks in `/Developer/Link`.
-- **`CPATH`**: for apps that include X11 headers directly.
-- **`GNUSTEP_INSTALLATION_DOMAIN`**: installs apps into `~/Applications`.
-
 ### `~/.xinitrc`
-
-This starts WindowManager, the Dock and FileViewer with `startx`, and ends the session when FileViewer quits:
 
 ```sh
 . /System/Library/Makefiles/GNUstep.sh
-
-openapp WindowManager.app &
-WM_PID=$!
-sleep 1
 
 openapp DockWM.app &
 DOCK_PID=$!
@@ -49,70 +37,77 @@ sleep 1
 
 openapp FileViewer.app
 
-kill $DOCK_PID $WM_PID
+kill $DOCK_PID
 ```
 
-FileViewer runs in the foreground, so quitting it moves on to the `kill` line, and X exits when the script ends.
+FileViewer runs in the foreground, so quitting it ends the session.
 
-## Clone the apps
+## Install
+
+Clone everything:
 
 ```sh
 cd ~
-git clone https://github.com/nu-gap/apps-terminal.git
+git clone git@github.com:pkgdemon/nextbsd-theme.git
+git clone https://github.com/pkgdemon/apps-terminal.git
 git clone https://github.com/pkgdemon/Finder.git
-git clone https://github.com/pkgdemon/apps-innerspace.git
-git clone https://github.com/pkgdemon/gnustep-windowmanager.git
 git clone https://github.com/pkgdemon/apps-dock.git
+git clone https://github.com/pkgdemon/apps-innerspace.git
 ```
 
-## Build each app
-
-### Terminal
+Build and install them:
 
 ```sh
-cd ~/apps-terminal
-gmake install
+for repo in nextbsd-theme apps-terminal Finder apps-dock apps-innerspace; do
+  (cd ~/$repo && gmake install)
+done
 ```
 
-### FileViewer
+Everything installs under your home folder: apps in `~/Applications`, the theme in `~/Library/Themes`, and its fonts in `~/Library/Fonts`.
+
+Turn on the theme, and have GNUstep draw its own title bars:
 
 ```sh
-cd ~/Finder
-gmake install
+defaults write NSGlobalDomain GSTheme NextBSD
+defaults write NSGlobalDomain GSBackHandlesWindowDecorations NO
 ```
 
-Known limitation: `FVOperations.m` copies and recursively deletes folders through `/proc/self/fd/...`, and NextBSD has no `/proc`. Expect those two operations to fail.
-
-### InnerSpace
+Start the desktop:
 
 ```sh
-cd ~/apps-innerspace
-gmake install
+startx
 ```
 
-InnerSpace also loads modules from `~/Library/InnerSpace`, but not from `~/Library/Bundles`. To keep a copy of `Space2View` and `SporView` in your user Library, which is optional:
+In the Dock's settings, turn on the common tile option so the Dock uses the theme's dark tile.
+
+To go back to the default look, run `defaults write NSGlobalDomain GSTheme GNUstep` and reopen your apps.
+
+## InnerSpace
+
+Open `InnerSpace.app` from FileViewer or the Dock. It runs as a live background behind your other windows. Its **Run** menu item starts the full-screen saver.
+
+InnerSpace also loads modules from `~/Library/InnerSpace`, not `~/Library/Bundles`.
+
+## Optional: WindowManager for plain X11 programs
+
+Only install this if you use programs that aren't GNUstep apps, such as `xterm`. It leaves GNUstep windows and the Dock alone, and only adds title bars to other X11 programs. Compositing is off by default.
 
 ```sh
-mkdir -p ~/Library/InnerSpace
-cp -R Space2View.bproj/Space2View.InnerSpace ~/Library/InnerSpace/
-cp -R SporView.bproj/SporView.InnerSpace ~/Library/InnerSpace/
-```
-
-Known limitation: without a window manager, InnerSpace covers the whole screen and ignores the keyboard and mouse. To stop it, run `pkill -x InnerSpace` from another session.
-
-### WindowManager
-
-```sh
+cd ~
+git clone https://github.com/pkgdemon/gnustep-windowmanager.git
 cd ~/gnustep-windowmanager
 gmake
 gmake install
 ```
 
-### Dock
+Start it when you need it by double-clicking `WindowManager.app` in FileViewer, or with `openapp WindowManager.app`. Leave it out of `.xinitrc`. To stop it:
 
 ```sh
-cd ~/apps-dock
-gmake install
+pkill -x WindowManager
 ```
 
-The app installs as `DockWM.app`.
+## Known limitations
+
+- FileViewer copies and recursively deletes folders through `/proc/self/fd/...`, and NextBSD has no `/proc`. Expect those two operations to fail.
+- Translucency needs a compositor that honors window opacity, so it isn't available in this setup.
+- Theme icons are normal resolution, and may look soft at 2× display scaling.
