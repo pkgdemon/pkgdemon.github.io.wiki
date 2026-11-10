@@ -352,6 +352,16 @@ cp -R Space2View.bproj/Space2View.InnerSpace ~/Library/InnerSpace/
 cp -R SporView.bproj/SporView.InnerSpace ~/Library/InnerSpace/
 ```
 
+### WindowManager
+
+[gnustep-windowmanager](https://github.com/pkgdemon/gnustep-windowmanager)'s makefile hardcodes its install path to `/System/Library/CoreServices/Applications`, so `gmake install` as a normal user fails with `Permission denied`. Remove that line and it installs to `~/Applications` like any other app:
+
+```sh
+cd ~/gnustep-windowmanager
+sed -i '' '/^WindowManager_INSTALL_DIR/d' WindowManager/GNUmakefile
+gmake install
+```
+
 ## Known problem: main queue wakeups
 
 From reading the code, blocks sent to the main queue with `dispatch_async` may not wake the run loop on NextBSD with unmodified libs-base. **[Main queue wakeups on NextBSD](Building-GNUstep--Core-Libraries-on-NextBSD---Main-Queue-Wakeups)** explains the theory, has a test program to confirm or rule it out, and describes the proposed fix.
