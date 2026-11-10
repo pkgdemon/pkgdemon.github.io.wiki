@@ -510,6 +510,30 @@ git apply /tmp/dock-bsd.patch
 gmake install
 ```
 
+### Start a session with `.xinitrc`
+
+To start WindowManager, the Dock and FileViewer together with `startx`, and end the session when FileViewer quits, use this `~/.xinitrc`:
+
+```sh
+. /System/Library/Makefiles/GNUstep.sh
+
+openapp WindowManager.app &
+WM_PID=$!
+sleep 1
+
+openapp DockWM.app &
+DOCK_PID=$!
+sleep 1
+
+openapp FileViewer.app
+
+kill $DOCK_PID $WM_PID
+```
+
+FileViewer runs in the foreground, so quitting it moves on to the `kill` line, and X exits when the script ends.
+
+On libs-base after commit `a695ce95b`, WindowManager crashes at startup because of a run loop bug when a watcher is registered in `NSRunLoopCommonModes`. To work around it, delete the `addEvent` call for `NSRunLoopCommonModes` and the matching `removeEvent` call from `WindowManager/URSHybridEventHandler.m`, then rebuild. The same X connection is already registered for the other modes it needs.
+
 ## Known problem: main queue wakeups
 
 From reading the code, blocks sent to the main queue with `dispatch_async` may not wake the run loop on NextBSD with unmodified libs-base. **[Main queue wakeups on NextBSD](Building-GNUstep--Core-Libraries-on-NextBSD---Main-Queue-Wakeups)** explains the theory, has a test program to confirm or rule it out, and describes the proposed fix.
