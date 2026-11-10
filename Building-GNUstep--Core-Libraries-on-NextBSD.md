@@ -326,6 +326,32 @@ gmake
 
 **Known limitation:** `FVOperations.m` copies and recursively deletes folders through `/proc/self/fd/...`, and NextBSD has no `/proc`. Expect those two operations to fail.
 
+### InnerSpace
+
+[InnerSpace](https://github.com/nu-gap/apps-innerspace)'s `Space2View` and `SporView` modules hardcode the `LOCAL` install domain, so `gmake install` as a normal user fails with `mkdir: /Local/Library/Bundles: Permission denied`. They don't need a separate install, because the modules are already copied into `InnerSpace.app/Resources`. Every other module turns its separate install off, so do the same for these two:
+
+```sh
+cd ~/apps-innerspace
+for m in Space2View SporView; do
+  f=$m.bproj/GNUmakefile
+  awk -v m=$m '{print} /^BUNDLE_EXTENSION/{print m "_STANDARD_INSTALL = no"}' $f > $f.new
+  cat $f.new > $f
+  rm $f.new
+done
+gmake
+gmake install GNUSTEP_INSTALLATION_DOMAIN=USER
+```
+
+The app installs to `~/Applications/InnerSpace.app`.
+
+InnerSpace also loads modules from `~/Library/InnerSpace`, but not from `~/Library/Bundles`. To keep a copy of these two modules in your user Library, which is optional:
+
+```sh
+mkdir -p ~/Library/InnerSpace
+cp -R Space2View.bproj/Space2View.InnerSpace ~/Library/InnerSpace/
+cp -R SporView.bproj/SporView.InnerSpace ~/Library/InnerSpace/
+```
+
 ## Known problem: main queue wakeups
 
 From reading the code, blocks sent to the main queue with `dispatch_async` may not wake the run loop on NextBSD with unmodified libs-base. **[Main queue wakeups on NextBSD](Building-GNUstep--Core-Libraries-on-NextBSD---Main-Queue-Wakeups)** explains the theory, has a test program to confirm or rule it out, and describes the proposed fix.
