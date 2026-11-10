@@ -196,6 +196,12 @@ cd $SOURCES/libs-av
 gmake -j"$CPUS" && gmake install && gmake clean
 ```
 
+### Running GNUstep without a Window Manager
+
+```
+defaults write NSGlobalDomain GSBackHandlesWindowDecorations NO
+```
+
 ## 5. Check the install
 
 ```sh
