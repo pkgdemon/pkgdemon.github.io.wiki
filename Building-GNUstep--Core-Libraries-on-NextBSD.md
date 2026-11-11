@@ -80,6 +80,7 @@ LINKDIR=/Developer/Link
 mkdir -p $LINKDIR
 ln -sf /usr/lib/system/libsystem_dispatch.so $LINKDIR/libdispatch.so
 ln -sf /usr/lib/system/libsystem_blocks.so $LINKDIR/libBlocksRuntime.so
+DISPATCH_INCLUDE=/usr/include
 BLOCKS_INCLUDE=/usr/include
 BLOCKS_LIB=/usr/lib/system/libsystem_blocks.so
 
@@ -150,7 +151,7 @@ gmake -j"$CPUS" && gmake install
 cd $SOURCES/libs-base
 ./configure \
     $BUILD_FLAG \
-    --with-dispatch-include=/usr/include \
+    --with-dispatch-include=$DISPATCH_INCLUDE \
     --with-dispatch-library=$LINKDIR \
     --with-zeroconf-api=mdns \
     LDFLAGS="-L/System/Library/Libraries -L$LINKDIR -L/usr/lib/system"
@@ -290,9 +291,10 @@ cmake .. \
 gmake -j"$CPUS" && gmake install
 
 LINKDIR=/System/Library/Libraries
+DISPATCH_INCLUDE=/System/Library/Headers
 BLOCKS_INCLUDE=/System/Library/Headers
 BLOCKS_LIB=/System/Library/Libraries/libBlocksRuntime.so
 export LIBRARY_PATH=/usr/X11/lib:$LINKDIR
 ```
 
-The rest of the guide then uses these values. In step 5, `libdispatch` should resolve to `/System/Library/Libraries`.
+The rest of the guide then uses these values. `DISPATCH_INCLUDE` makes libs-base compile against the stock libdispatch's headers. Left at `/usr/include`, libs-base would use NextBSD's headers while linking the stock library. In step 5, `libdispatch` should resolve to `/System/Library/Libraries`.
