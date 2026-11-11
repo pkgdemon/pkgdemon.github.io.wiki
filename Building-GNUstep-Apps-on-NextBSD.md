@@ -1,6 +1,6 @@
 # Building GNUstep apps on NextBSD
 
-This guide sets up a complete desktop as a normal user: the apps, the NextBSD theme, and a session with no window manager. GNUstep apps draw their own title bars, and WindowManager is an optional extra for plain X11 programs. Root isn't needed.
+This guide sets up a complete desktop as a normal user: the apps, the NextBSD theme, and a session with no window manager. GNUstep apps draw their own title bars, and WindowManager is installed for plain X11 programs but only runs when you open it. Root isn't needed.
 
 | Repository | What it provides |
 |---|---|
@@ -9,7 +9,7 @@ This guide sets up a complete desktop as a normal user: the apps, the NextBSD th
 | [pkgdemon/apps-fileviewer](https://github.com/pkgdemon/apps-fileviewer) | FileViewer |
 | [pkgdemon/apps-dock](https://github.com/pkgdemon/apps-dock) | The Dock (`DockWM.app`) |
 | [pkgdemon/apps-innerspace](https://github.com/pkgdemon/apps-innerspace) | InnerSpace, a live desktop background |
-| [pkgdemon/gnustep-windowmanager](https://github.com/pkgdemon/gnustep-windowmanager) | Optional title bars for plain X11 programs |
+| [pkgdemon/gnustep-windowmanager](https://github.com/pkgdemon/gnustep-windowmanager) | WindowManager, title bars for plain X11 programs. Installed, but only runs when you open it. |
 
 ## Requirements
 
@@ -60,12 +60,13 @@ git clone https://github.com/pkgdemon/apps-terminal.git
 git clone https://github.com/pkgdemon/apps-fileviewer.git
 git clone https://github.com/pkgdemon/apps-dock.git
 git clone https://github.com/pkgdemon/apps-innerspace.git
+git clone https://github.com/pkgdemon/gnustep-windowmanager.git
 ```
 
 Build and install them:
 
 ```sh
-for repo in nextbsd-theme apps-terminal apps-fileviewer apps-dock apps-innerspace; do
+for repo in nextbsd-theme apps-terminal apps-fileviewer apps-dock apps-innerspace gnustep-windowmanager; do
   (cd ~/$repo && gmake install)
 done
 ```
@@ -95,17 +96,9 @@ Open `InnerSpace.app` from FileViewer or the Dock. It runs as a live background 
 
 InnerSpace also loads modules from `~/Library/InnerSpace`, not `~/Library/Bundles`.
 
-## Optional: WindowManager for plain X11 programs
+## WindowManager for plain X11 programs
 
-Only install this if you use programs that aren't GNUstep apps, such as `xterm`. It leaves GNUstep windows and the Dock alone, and only adds title bars to other X11 programs. Compositing is off by default.
-
-```sh
-cd ~
-git clone https://github.com/pkgdemon/gnustep-windowmanager.git
-cd ~/gnustep-windowmanager
-gmake
-gmake install
-```
+WindowManager is installed with the other apps, but nothing starts it. You only need it for programs that aren't GNUstep apps, such as `xterm`. It leaves GNUstep windows and the Dock alone, and only adds title bars to other X11 programs. Compositing is off by default.
 
 Start it when you need it by double-clicking `WindowManager.app` in FileViewer, or with `openapp WindowManager.app`. Leave it out of `.xinitrc`. To stop it:
 
