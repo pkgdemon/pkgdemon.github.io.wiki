@@ -6,7 +6,7 @@ This guide sets up a complete desktop as a normal user: the apps, the NextBSD th
 |---|---|
 | [pkgdemon/nextbsd-theme](https://github.com/pkgdemon/nextbsd-theme) | The NextBSD dark theme, its icons and fonts |
 | [pkgdemon/apps-terminal](https://github.com/pkgdemon/apps-terminal) | Terminal, with colors the theme can set |
-| [pkgdemon/Finder](https://github.com/pkgdemon/Finder) | FileViewer |
+| [pkgdemon/apps-fileviewer](https://github.com/pkgdemon/apps-fileviewer) | FileViewer |
 | [pkgdemon/apps-dock](https://github.com/pkgdemon/apps-dock) | The Dock (`DockWM.app`) |
 | [pkgdemon/apps-innerspace](https://github.com/pkgdemon/apps-innerspace) | InnerSpace, a live desktop background |
 | [pkgdemon/gnustep-windowmanager](https://github.com/pkgdemon/gnustep-windowmanager) | Optional title bars for plain X11 programs |
@@ -50,7 +50,7 @@ Clone everything:
 cd ~
 git clone git@github.com:pkgdemon/nextbsd-theme.git
 git clone https://github.com/pkgdemon/apps-terminal.git
-git clone https://github.com/pkgdemon/Finder.git
+git clone https://github.com/pkgdemon/apps-fileviewer.git
 git clone https://github.com/pkgdemon/apps-dock.git
 git clone https://github.com/pkgdemon/apps-innerspace.git
 ```
@@ -58,7 +58,7 @@ git clone https://github.com/pkgdemon/apps-innerspace.git
 Build and install them:
 
 ```sh
-for repo in nextbsd-theme apps-terminal Finder apps-dock apps-innerspace; do
+for repo in nextbsd-theme apps-terminal apps-fileviewer apps-dock apps-innerspace; do
   (cd ~/$repo && gmake install)
 done
 ```
