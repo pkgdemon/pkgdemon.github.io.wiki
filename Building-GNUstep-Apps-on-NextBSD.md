@@ -4,12 +4,12 @@ This guide sets up a complete desktop as a normal user: the apps, the NextBSD th
 
 | Repository | What it provides |
 |---|---|
-| [pkgdemon/nextbsd-theme](https://github.com/pkgdemon/nextbsd-theme) | The NextBSD dark theme, its icons and fonts |
-| [pkgdemon/apps-terminal](https://github.com/pkgdemon/apps-terminal) | Terminal, with colors the theme can set |
-| [pkgdemon/apps-fileviewer](https://github.com/pkgdemon/apps-fileviewer) | FileViewer |
-| [pkgdemon/apps-dock](https://github.com/pkgdemon/apps-dock) | The Dock (`DockWM.app`) |
-| [pkgdemon/apps-innerspace](https://github.com/pkgdemon/apps-innerspace) | InnerSpace, a live desktop background |
-| [pkgdemon/gnustep-windowmanager](https://github.com/pkgdemon/gnustep-windowmanager) | WindowManager, title bars for plain X11 programs. Installed, but only runs when you open it. |
+| [nextbsd/nextbsd-theme](https://github.com/nextbsd/nextbsd-theme) | The NextBSD dark theme, its icons and fonts |
+| [nextbsd/apps-terminal](https://github.com/nextbsd/apps-terminal) | Terminal, with colors the theme can set |
+| [nextbsd/apps-workspace](https://github.com/nextbsd/apps-workspace) | Workspace (`Workspace.app`, formerly FileViewer) and its File Viewer windows |
+| [nextbsd/apps-dock](https://github.com/nextbsd/apps-dock) | The Dock (`DockWM.app`) |
+| [nextbsd/apps-innerspace](https://github.com/nextbsd/apps-innerspace) | InnerSpace, a live desktop background |
+| [nextbsd/apps-xlibre](https://github.com/nextbsd/apps-xlibre) | WindowManager, title bars for plain X11 programs. Installed, but only runs when you open it. |
 
 ## Requirements
 
@@ -39,13 +39,13 @@ openapp DockWM.app &
 DOCK_PID=$!
 sleep 1
 
-openapp FileViewer.app
+openapp Workspace.app
 
 kill $DOCK_PID
 pkill -u "$USER" -x gpbs
 ```
 
-FileViewer runs in the foreground, so quitting it ends the session.
+Workspace runs in the foreground, so quitting it ends the session.
 
 The `gpbs` lines start a fresh pasteboard server for each session and stop it at the end. A `gpbs` left over from an earlier X session is still registered but attached to a display that's gone. Every app then waits 30 seconds on it before starting a new one, which shows as a black screen after `startx`. If you already have a `.xinitrc`, add these lines to it.
 
@@ -55,30 +55,33 @@ Clone everything:
 
 ```sh
 cd ~
-git clone git@github.com:pkgdemon/nextbsd-theme.git
-git clone https://github.com/pkgdemon/apps-terminal.git
-git clone https://github.com/pkgdemon/apps-fileviewer.git
-git clone https://github.com/pkgdemon/apps-dock.git
-git clone https://github.com/pkgdemon/apps-innerspace.git
-git clone https://github.com/pkgdemon/gnustep-windowmanager.git
+git clone git@github.com:nextbsd/nextbsd-theme.git
+git clone https://github.com/nextbsd/apps-terminal.git
+git clone https://github.com/nextbsd/apps-workspace.git
+git clone https://github.com/nextbsd/apps-dock.git
+git clone https://github.com/nextbsd/apps-innerspace.git
+git clone https://github.com/nextbsd/apps-xlibre.git
 ```
 
 Build and install them:
 
 ```sh
-for repo in nextbsd-theme apps-terminal apps-fileviewer apps-dock apps-innerspace gnustep-windowmanager; do
+for repo in nextbsd-theme apps-terminal apps-workspace apps-dock apps-innerspace apps-xlibre; do
   (cd ~/$repo && gmake install)
 done
 ```
 
 Everything installs under your home folder: apps in `~/Applications`, the theme in `~/Library/Themes`, and its fonts in `~/Library/Fonts`.
 
-Turn on the theme, and have GNUstep draw its own title bars:
+Turn on the theme, have GNUstep draw its own title bars, and leave app icons to the Dock:
 
 ```sh
 defaults write NSGlobalDomain GSTheme NextBSD
 defaults write NSGlobalDomain GSBackHandlesWindowDecorations NO
+defaults write NSGlobalDomain GSSuppressAppIcon YES
 ```
+
+With `GSSuppressAppIcon`, apps show no app icon of their own and the Dock shows them, as on NeXTSTEP. Minimized windows still go to the bottom of the screen.
 
 Start the desktop:
 
@@ -92,7 +95,7 @@ To go back to the default look, run `defaults write NSGlobalDomain GSTheme GNUst
 
 ## InnerSpace
 
-Open `InnerSpace.app` from FileViewer or the Dock. It runs as a live background behind your other windows. Its **Run** menu item starts the full-screen saver.
+Open `InnerSpace.app` from Workspace or the Dock. It runs as a live background behind your other windows. Its **Run** menu item starts the full-screen saver.
 
 InnerSpace also loads modules from `~/Library/InnerSpace`, not `~/Library/Bundles`.
 
@@ -100,7 +103,7 @@ InnerSpace also loads modules from `~/Library/InnerSpace`, not `~/Library/Bundle
 
 WindowManager is installed with the other apps, but nothing starts it. You only need it for programs that aren't GNUstep apps, such as `xterm`. It leaves GNUstep windows and the Dock alone, and only adds title bars to other X11 programs. Compositing is off by default.
 
-Start it when you need it by double-clicking `WindowManager.app` in FileViewer, or with `openapp WindowManager.app`. Leave it out of `.xinitrc`. To stop it:
+Start it when you need it by double-clicking `WindowManager.app` in Workspace, or with `openapp WindowManager.app`. Leave it out of `.xinitrc`. To stop it:
 
 ```sh
 pkill -x WindowManager
@@ -108,6 +111,6 @@ pkill -x WindowManager
 
 ## Known limitations
 
-- FileViewer copies and recursively deletes folders through `/proc/self/fd/...`, and NextBSD has no `/proc`. Expect those two operations to fail.
+- Workspace copies and recursively deletes folders through `/proc/self/fd/...`, and NextBSD has no `/proc`. Expect those two operations to fail.
 - Translucency needs a compositor that honors window opacity, so it isn't available in this setup.
 - Theme icons are normal resolution, and may look soft at 2× display scaling.

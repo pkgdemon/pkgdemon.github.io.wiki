@@ -237,7 +237,7 @@ gnustep-config --variable=GNUSTEP_SYSTEM_LIBRARIES
 
 ## 6. Build apps
 
-To build apps such as Terminal, FileViewer, InnerSpace, WindowManager and the Dock as a normal user, see [Building GNUstep apps on NextBSD](Building-GNUstep-Apps-on-NextBSD).
+To build apps such as Terminal, Workspace, InnerSpace, WindowManager and the Dock as a normal user, see [Building GNUstep apps on NextBSD](Building-GNUstep-Apps-on-NextBSD).
 
 ## Known problem: main queue wakeups
 
