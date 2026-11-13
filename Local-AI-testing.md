@@ -48,7 +48,7 @@ edit `~/.config/opencode/opencode.jsonc`
 
 <img width="100%" alt="Screenshot-2026-10-02-231139" src="https://github.com/user-attachments/assets/24d43981-d785-44a6-a123-6528fc58f5e2" />
 
-Special `.tmux.conf` needed for copy paste to properly work
+Special `.tmux.conf` needed for copy paste to properly work if using tmux
 
 ```
 # Use vi-style keybindings in copy mode
