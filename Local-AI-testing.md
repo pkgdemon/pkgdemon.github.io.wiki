@@ -48,3 +48,13 @@ edit `~/.config/opencode/opencode.jsonc`
 
 <img width="100%" alt="Screenshot-2026-10-02-231139" src="https://github.com/user-attachments/assets/24d43981-d785-44a6-a123-6528fc58f5e2" />
 
+Special `.tmux.conf` needed for copy paste to properly work
+
+```
+# Use vi-style keybindings in copy mode
+setw -g mode-keys vi
+
+# Copy selected text to the macOS clipboard using pbcopy
+bind-key -T copy-mode-vi y send-keys -X copy-pipe-and-cancel "pbcopy"
+bind-key -T copy-mode-vi MouseDragEnd1Pane send-keys -X copy-pipe-and-cancel "pbcopy"
+```
