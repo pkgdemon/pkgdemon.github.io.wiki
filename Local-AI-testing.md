@@ -6,9 +6,18 @@ brew install incoai/tap/splash
 
 ### Installing the model and serving the model to the entire network
 
+For 36GB of memory or less
+
 ```
 splash serve --model incoai/Qwen3.8-27B-Splash --max-cache-disk 20GB --host 0.0.0.0 --port 8000 --allowed-host mac-studio.home.local
 ```
+
+Fore more than 36G of memory
+
+```
+splash serve --model incoai/Qwen3.8-27B-Splash --host 0.0.0.0 --port 8000 --allowed-host mac-studio.home.local
+```
+
 
 * The `--max-cache-disk 20GB` setting was necessary since 48GB is the actual recommended for the model, 36GB will work but this resolves any warnings that memory might not be available when needed.
 
