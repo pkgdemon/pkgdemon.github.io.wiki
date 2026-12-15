@@ -15,7 +15,7 @@ splash serve --model incoai/Qwen3.8-27B-Splash --max-cache-disk 20GB --host 0.0.
 Fore more than 36G of memory
 
 ```
-splash serve --model incoai/Qwen3.8-27B-Splash --host 0.0.0.0 --port 8000 --allowed-host mac-studio.home.local
+splash serve --model incoai/Qwen3.8-27B-Splash --host 0.0.0.0 --port 8000 --allowed-host mac-studio.local
 ```
 
 
