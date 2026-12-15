@@ -39,7 +39,7 @@ edit `~/.config/opencode/opencode.jsonc`
         "baseURL": "http://mac-studio.local:8000/v1"
       },
       "models": {
-        "incoai/Qwen3.8-27B-Splash": {
+        "mlx-community/Qwen3.8-27B-4bit": {
           "name": "Qwen3.8-27B (Splash, mac-studio)",
           "reasoning": true,
           "interleaved": {
