@@ -9,7 +9,7 @@ brew install incoai/tap/splash
 For 36GB of memory or less
 
 ```
-splash serve --model incoai/Qwen3.8-27B-Splash --max-cache-disk 20GB --host 0.0.0.0 --port 8000 --allowed-host mac-studio.home.local
+splash serve --model incoai/Qwen3.8-27B-Splash --max-cache-disk 20GB --host 0.0.0.0 --port 8000 --allowed-host mac-studio.local
 ```
 
 Fore more than 36G of memory
@@ -36,7 +36,7 @@ edit `~/.config/opencode/opencode.jsonc`
       "npm": "@ai-sdk/openai-compatible",
       "name": "Splash (mac-studio)",
       "options": {
-        "baseURL": "http://mac-studio.home.local:8000/v1"
+        "baseURL": "http://mac-studio.local:8000/v1"
       },
       "models": {
         "incoai/Qwen3.8-27B-Splash": {
@@ -53,6 +53,7 @@ edit `~/.config/opencode/opencode.jsonc`
       }
     }
   }
+}
 ```
 
 <img width="100%" alt="Screenshot-2026-10-02-231139" src="https://github.com/user-attachments/assets/24d43981-d785-44a6-a123-6528fc58f5e2" />
