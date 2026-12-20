@@ -1,1 +1,0 @@
-<img alt="telegram-cloud-photo" src="https://github.com/user-attachments/assets/02f5380a-06ca-42af-b3cb-a7b9c3009681" style="max-width: 100%; height: auto;" />
