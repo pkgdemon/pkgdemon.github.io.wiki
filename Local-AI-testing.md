@@ -9,13 +9,13 @@ brew install incoai/tap/splash
 For 36GB of memory or less
 
 ```
-splash serve --model splash/incoai/Qwen3.8-27B-Splash --max-cache-disk 20GB --host 0.0.0.0 --port 8000 --allowed-host mac-studio.local
+splash serve --model mlx-community/Qwen3.8-27B-4bit --max-cache-disk 20GB --host 0.0.0.0 --port 8000 --allowed-host mac-studio.local
 ```
 
 Fore more than 36G of memory
 
 ```
-splash serve --model splash/incoai/Qwen3.8-27B-Splash --host 0.0.0.0 --port 8000 --allowed-host mac-studio.local
+splash serve --model mlx-community/Qwen3.8-27B-4bit --host 0.0.0.0 --port 8000 --allowed-host mac-studio.local
 ```
 
 
